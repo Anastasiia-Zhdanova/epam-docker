@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WorkloadJmsIntegrationSteps {
 
+    //send messages in the queue directly (imitation gym-main-service)
     @Autowired
     private JmsTemplate jmsTemplate;
 
@@ -30,6 +31,7 @@ public class WorkloadJmsIntegrationSteps {
 
     @When("a workload message for trainer {string} with duration {int} minutes is sent to the queue")
     public void sendMessageToQueue(String username, int duration) {
+        //creating DTO with training
         TrainerWorkloadRequest request = new TrainerWorkloadRequest();
         request.setTrainerUsername(username);
         request.setTrainerFirstName("John");
@@ -40,11 +42,13 @@ public class WorkloadJmsIntegrationSteps {
         request.setActionType(TrainerWorkloadRequest.ActionType.ADD);
         request.setTransactionId(UUID.randomUUID().toString());
 
+        // sending message in ActiveMQ (imitation gym-main-service)
         jmsTemplate.convertAndSend("trainer-workload-queue", request);
     }
 
     @Then("the workload service should eventually save the record for {string}")
     public void verifyDbEventually(String username) {
+        //Async. I check MongoBD 1 time in 5 ms, if you see that we have message for the trainer 'john.doe' -> OK
         Awaitility.await()
                 .atMost(5, TimeUnit.SECONDS)
                 .untilAsserted(() -> {

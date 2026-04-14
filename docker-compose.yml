@@ -1,0 +1,79 @@
+version: '3.8'
+
+networks:
+  gym-network:
+    driver: bridge
+
+services:
+  # 1. PostgreSQL for gym-main-service
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+      POSTGRES_DB: gym_db
+    ports:
+      - "5432:5432"
+    networks:
+      - gym-network
+
+  # 2. MongoDB
+  mongo-db:
+    image: mongo:6.0
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+    networks:
+      - gym-network
+
+  # 3. ActiveMQ Artemis
+  activemq:
+    image: apache/activemq-artemis:latest-alpine
+    container_name: activemq
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin
+    ports:
+      - "61616:61616"
+      - "8161:8161" # web console
+    networks:
+      - gym-network
+
+  # 4. Main Service
+  gym-main-service:
+    image: gym-main-service:1.0
+    container_name: gym-main-service
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/gym_db
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=adminpassword
+      - SPRING_ARTEMIS_BROKER_URL=tcp://activemq:61616
+      - EUREKA_CLIENT_ENABLED=false #  Eureka is turned off
+    #Hibernate
+    command: ["--spring.jpa.hibernate.ddl-auto=update", "--spring.jpa.properties.hibernate.hbm2ddl.auto=update"]
+    depends_on:
+      - postgres-db
+      - activemq
+    networks:
+      - gym-network
+
+  # 5. Report/Workload Service
+  gym-report-service:
+    image: gym-report-service:1.0
+    container_name: gym-report-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SPRING_DATA_MONGODB_URI=mongodb://mongo-db:27017/report_db
+      - SPRING_ARTEMIS_BROKER_URL=tcp://activemq:61616
+      - EUREKA_CLIENT_ENABLED=false
+    depends_on:
+      - mongo-db
+      - activemq
+    networks:
+      - gym-network

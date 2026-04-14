@@ -1,0 +1,10 @@
+mvn clean package -DskipTests
+
+docker build --no-cache -t gym-report-service:1.0 .
+
+docker rm gym-report-standalone
+
+docker run -p 8081:8081 \
+  -e SPRING_PROFILES_ACTIVE=test \
+  --name gym-report-standalone \
+  gym-report-service:1.0

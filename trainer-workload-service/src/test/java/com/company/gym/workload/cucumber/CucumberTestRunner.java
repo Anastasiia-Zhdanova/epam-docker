@@ -9,10 +9,10 @@ import static io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME;
 import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 
 @Suite
-@IncludeEngines("cucumber")
-@SelectClasspathResource("features")
-@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.company.gym.workload.cucumber")
-@ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, html:target/cucumber-reports.html")
+@IncludeEngines("cucumber") //JUnit needs to use Cucumber
+@SelectClasspathResource("features") //the folder with my scenario
+@ConfigurationParameter(key = GLUE_PROPERTY_NAME, value = "com.company.gym.workload.cucumber") //here my classes Steps for linking scenario and code
+@ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty, html:target/cucumber-reports.html") //report in target folder
 public class CucumberTestRunner {
 
 }

@@ -1,0 +1,14 @@
+mvn clean package -DskipTests
+
+docker rm gym-main-standalone
+
+docker run -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=test \
+  -e SPRING_DATASOURCE_URL="jdbc:h2:mem:testdb;MODE=PostgreSQL" \
+  -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver \
+  -e SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.H2Dialect \
+  -e SPRING_DATASOURCE_USERNAME=sa \
+  -e SPRING_DATASOURCE_PASSWORD= \
+  -e SPRING_SQL_INIT_MODE=never \
+  --name gym-main-standalone \
+  gym-main-service:1.0

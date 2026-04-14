@@ -1,0 +1,7 @@
+docker rm -f gym-main-standalone gym-report-standalone
+
+docker-compose down
+
+docker-compose up -d
+
+docker-compose logs -f

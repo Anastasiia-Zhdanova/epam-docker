@@ -1,0 +1,29 @@
+docker-compose down -v
+docker-compose down -v --rmi all
+mvn clean package -DskipTests
+docker-compose up -d --build
+
+
+
+
+cd gym-main-service
+docker build -t gym-main-service:1.0 .
+
+cd ../trainer-workload-service
+docker build -t gym-report-service:1.0 .
+
+cd ..
+
+docker-compose up -d
+
+
+
+
+# Check the application logs
+docker logs gym-report-service
+
+docker logs -f gym-main-service
+
+# go in the container
+docker exec -it gym-main-service /bin/sh
+
