@@ -2,6 +2,8 @@ mvn clean package -DskipTests
 
 docker rm gym-main-standalone
 
+docker-compose down
+
 docker run -p 8080:8080 \
   -e SPRING_PROFILES_ACTIVE=test \
   -e SPRING_DATASOURCE_URL="jdbc:h2:mem:testdb;MODE=PostgreSQL" \
